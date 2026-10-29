@@ -1,0 +1,28 @@
+{
+  "_comment": "EXAMPLE ONLY. Merge the 'hooks' block into your project's .claude/settings.json by hand after reading INSTALL.md. Replace <path-to-hooks-kit> with the absolute path of your clone (forward slashes work on Windows too). Use 'python3' instead of 'python' on Linux/macOS if needed. Timeouts are in seconds.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|Bash",
+        "hooks": [
+          { "type": "command", "command": "python -I <path-to-hooks-kit>/hooks/secret_guard.py", "timeout": 10 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python -I <path-to-hooks-kit>/hooks/handoff_reminder.py", "timeout": 10 }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          { "type": "command", "command": "python -I <path-to-hooks-kit>/hooks/session_start_map.py", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
