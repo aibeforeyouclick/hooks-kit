@@ -3,7 +3,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|Bash",
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|Bash|PowerShell",
         "hooks": [
           { "type": "command", "command": "python -I <path-to-hooks-kit>/hooks/secret_guard.py", "timeout": 10 }
         ]

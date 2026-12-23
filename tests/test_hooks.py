@@ -79,6 +79,26 @@ class SecretGuard(unittest.TestCase):
         self.assertTrue(denied(run("secret_guard.py", pre("Bash", command="type C:\\u\\.ssh\\id_ed25519"))[1]))
         self.assertIsNone(run("secret_guard.py", pre("Bash", command="ls -la && cat .env.example"))[1])
 
+    def test_powershell_secret_file(self):
+        for cmd in ("Get-Content .env", "gc .\\.env", "type C:\\u\\.ssh\\id_ed25519", "Set-Content -Path '.env' -Value 'A=1'"):
+            self.assertTrue(denied(run("secret_guard.py", pre("PowerShell", command=cmd))[1]), cmd)
+        for cmd in ("Get-ChildItem", "Get-Content .env.example", "$env:PATH", "Write-Output 'hello password policy'"):
+            self.assertEqual(run("secret_guard.py", pre("PowerShell", command=cmd))[:2], (0, None), cmd)
+
+    def test_shell_command_with_token_is_blocked(self):
+        for tool in ("Bash", "PowerShell"):
+            for text in (FAKE_AWS, FAKE_GH, FAKE_ASSIGN):
+                code, out, _ = run("secret_guard.py", pre(tool, command="echo " + text + " > notes.md"))
+                self.assertEqual(code, 0)
+                self.assertTrue(denied(out), (tool, text[:6]))
+                self.assertNotIn(text, json.dumps(out))  # never echo the value
+
+    def test_example_settings_cover_every_guarded_tool(self):
+        cfg = json.loads((ROOT / "settings.example.json").read_text(encoding="utf-8"))
+        matcher = cfg["hooks"]["PreToolUse"][0]["matcher"].split("|")
+        for tool in ("Read", "Write", "Edit", "Grep", "Glob", "Bash", "PowerShell"):
+            self.assertIn(tool, matcher)
+
     def test_grep_glob(self):
         self.assertTrue(denied(run("secret_guard.py", pre("Grep", pattern="x", path="/a/.env"))[1]))
         self.assertTrue(denied(run("secret_guard.py", pre("Glob", pattern="**/*.pem"))[1]))

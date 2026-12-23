@@ -16,6 +16,7 @@ from _common import emit, note, read_event  # noqa: E402
 FILE_TOOLS = {"Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "NotebookRead"}
 WRITE_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
 SEARCH_TOOLS = {"Grep", "Glob"}
+SHELL_TOOLS = {"Bash", "PowerShell"}
 SAFE_ENV_SUFFIX = (".example", ".sample", ".template", ".dist", ".defaults")
 
 SECRET_BASENAME = [
@@ -119,10 +120,13 @@ def decide(event):
             rule = classify_path(ti.get(key) or "")
             if rule:
                 return f"secret-guard: searching {rule} is blocked by policy."
-    elif tool == "Bash":
+    elif tool in SHELL_TOOLS:
         rule = bash_secret_path(ti.get("command"))
         if rule:
             return f"secret-guard: shell command touches {rule}; blocked by policy."
+        rule = scan_text(ti.get("command"))
+        if rule:
+            return f"secret-guard: the shell command contains what looks like a {rule}; blocked by policy."
     if tool in WRITE_TOOLS:
         for text in written_texts(ti):
             rule = scan_text(text)

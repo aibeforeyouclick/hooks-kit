@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 – 2026-12-23
+- **Fix: `secret_guard` ignored the `PowerShell` tool.** On Windows, Claude Code can run commands through PowerShell, and `Get-Content .env` was not checked. PowerShell commands now get the same check as Bash.
+- `secret_guard` now also denies a Bash or PowerShell command whose text contains something that looks like a credential. Before, only text written with Write/Edit was scanned.
+- **If you already installed the kit:** add `PowerShell` to the `matcher` in your settings (see `settings.example.json`). Without it Claude Code never calls the hook for PowerShell.
+- 45 tests.
+
 ## 0.1.1 – 2026-10-29
 - **Fix: `handoff_reminder` never fired in a live session.** It treated any mention of `session-handoff` in the transcript as "handoff done", but Claude Code's transcript always contains the available-skills listing, which mentions it. Now only a real invocation counts (a `Skill` tool call or a slash command).
 - `handoff_reminder`: a missing or unusual `session_id` now means no reminder and no flag file (previously a sanitized fallback could share one flag between sessions).
